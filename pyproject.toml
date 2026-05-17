@@ -1,0 +1,64 @@
+[project]
+name = "synthetic-data-generator"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "django>=5.2,<5.3",
+    "djangorestframework>=3.14.0,<4.0.0",
+    "drf-spectacular>=0.28.0,<1.0.0",
+    "django-environ>=0.12.0,<1.0.0",
+    "django-split-settings>=1.2.0,<2.0.0",
+    # psycopg[binary] uses pre-compiled wheels — suitable for dev/CI; swap to psycopg[c] for production
+    "psycopg[binary]>=3.2.9,<4.0.0",
+    "google-genai>=1.0.0",
+    "langfuse>=3.0.0",
+    "pydantic>=2.0.0",
+    "whitenoise>=6.5.0,<7.0.0",
+    "gunicorn>=23.0.0,<25.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-django>=4.9.0",
+    "pytest-mock>=3.14.0",
+    "pytest-cov>=7.0.0",
+    "mixer>=7.2.2",
+    "ruff>=0.9.0",
+    "mypy>=1.6.0",
+    "django-stubs>=5.2.0",
+    "djangorestframework-stubs>=3.14.0",
+]
+
+[tool.ruff]
+line-length = 160
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "ANN", "D100", "D101", "D102", "D103", "D104", "D105", "D106", "D107",
+    "D203", "D213", "E501", "COM812", "ISC001", "RUF012", "S101",
+    "TC001", "TC002", "TC003", "TRY003", "EM101", "EM102",
+    "FBT001", "FBT002", "FBT003", "PLR2004", "S311",
+]
+
+[tool.ruff.lint.isort]
+known-local-folder = ["apps", "core"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "core.test_settings"
+pythonpath = ["src"]
+addopts = ""
+python_files = "test_*.py *_test.py"
+
+[tool.mypy]
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+strict = false
+ignore_missing_imports = true
+
+[tool.django-stubs]
+django_settings_module = "core.settings"
