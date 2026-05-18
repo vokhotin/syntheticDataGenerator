@@ -30,3 +30,14 @@ class ApplySerializer(serializers.Serializer):
 class ModifySerializer(serializers.Serializer):
     generatedId = serializers.UUIDField()  # noqa: N815
     prompt = serializers.CharField(min_length=1)
+
+
+class HistoryMessageSerializer(serializers.Serializer):
+    role = serializers.ChoiceField(choices=["user", "assistant"])
+    content = serializers.CharField(min_length=1)
+
+
+class ChatSerializer(serializers.Serializer):
+    generatedId = serializers.UUIDField()  # noqa: N815
+    message = serializers.CharField(min_length=1)
+    history = HistoryMessageSerializer(many=True, default=list)

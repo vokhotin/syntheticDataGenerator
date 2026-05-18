@@ -5,7 +5,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.data_generation.api.serializers import ApplySerializer, ModifySerializer, UploadFileSerializer
+from apps.data_generation.api.serializers import ApplySerializer, ChatSerializer, ModifySerializer, UploadFileSerializer
 from apps.data_generation.models import GeneratedDataSet, UploadedFile
 from apps.data_generation.services.data_applier import DataApplier
 from apps.data_generation.services.data_generator import DataGenerator
@@ -73,3 +73,10 @@ class ModifyView(APIView):
             prompt=serializer.validated_data["prompt"],
         )()
         return StreamingHttpResponse(stream, content_type="text/event-stream")
+
+
+class ChatView(APIView):
+    def post(self, request: Request) -> Response:
+        serializer = ChatSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return Response({"status": "stub"})
