@@ -1,6 +1,6 @@
 ARG PYTHON_VERSION=3.13
 
-FROM ghcr.io/astral-sh/uv:0.6-alpine AS deps-compile
+FROM ghcr.io/astral-sh/uv:python3.13-alpine AS deps-compile
 WORKDIR /
 COPY uv.lock pyproject.toml /
 RUN uv export --no-dev -o /requirements.txt
