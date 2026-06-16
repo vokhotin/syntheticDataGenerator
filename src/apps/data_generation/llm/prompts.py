@@ -45,6 +45,19 @@ Preserve all tables and maintain referential integrity between FK and PK columns
 """
 
 
+CHAT_SYSTEM_PROMPT = """\
+You are a helpful assistant that answers questions about a database schema and its data.
+
+Schema (DDL):
+```sql
+{ddl}
+```
+
+Preview data (sample rows per table, JSON):
+{preview_data}
+"""
+
+
 def build_generation_prompt(
     table_schema_json: str,
     parent_rows: dict[str, list[dict]],

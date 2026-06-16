@@ -1,0 +1,447 @@
+openapi: 3.0.3
+info:
+  title: Synthetic Data Generator API
+  version: 1.0.0
+paths:
+  /api/schema/:
+    get:
+      operationId: schema_retrieve
+      description: |-
+        OpenApi3 schema for this API. Format can be selected via content negotiation.
+
+        - YAML: application/vnd.oai.openapi
+        - JSON: application/vnd.oai.openapi+json
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - yaml
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - af
+          - ar
+          - ar-dz
+          - ast
+          - az
+          - be
+          - bg
+          - bn
+          - br
+          - bs
+          - ca
+          - ckb
+          - cs
+          - cy
+          - da
+          - de
+          - dsb
+          - el
+          - en
+          - en-au
+          - en-gb
+          - eo
+          - es
+          - es-ar
+          - es-co
+          - es-mx
+          - es-ni
+          - es-ve
+          - et
+          - eu
+          - fa
+          - fi
+          - fr
+          - fy
+          - ga
+          - gd
+          - gl
+          - he
+          - hi
+          - hr
+          - hsb
+          - hu
+          - hy
+          - ia
+          - id
+          - ig
+          - io
+          - is
+          - it
+          - ja
+          - ka
+          - kab
+          - kk
+          - km
+          - kn
+          - ko
+          - ky
+          - lb
+          - lt
+          - lv
+          - mk
+          - ml
+          - mn
+          - mr
+          - ms
+          - my
+          - nb
+          - ne
+          - nl
+          - nn
+          - os
+          - pa
+          - pl
+          - pt
+          - pt-br
+          - ro
+          - ru
+          - sk
+          - sl
+          - sq
+          - sr
+          - sr-latn
+          - sv
+          - sw
+          - ta
+          - te
+          - tg
+          - th
+          - tk
+          - tr
+          - tt
+          - udm
+          - ug
+          - uk
+          - ur
+          - uz
+          - vi
+          - zh-hans
+          - zh-hant
+      tags:
+      - schema
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/vnd.oai.openapi:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/yaml:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/vnd.oai.openapi+json:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/generate-synthetic-data/apply:
+    post:
+      operationId: v1_generate_synthetic_data_apply_create
+      summary: Apply a generated dataset to the database
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Apply'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Apply'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Apply'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplyResponse'
+          description: ''
+  /api/v1/generate-synthetic-data/chat:
+    post:
+      operationId: v1_generate_synthetic_data_chat_create
+      summary: Chat with the generated dataset
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - txt
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Chat'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Chat'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Chat'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            text/event-stream:
+              schema:
+                type: string
+          description: Server-Sent Events stream
+  /api/v1/generate-synthetic-data/generate:
+    get:
+      operationId: v1_generate_synthetic_data_generate_retrieve
+      summary: Stream preview rows for an uploaded file
+      parameters:
+      - in: query
+        name: fileId
+        schema:
+          type: string
+          format: uuid
+        description: ID of the uploaded DDL file
+        required: true
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - txt
+      - in: query
+        name: maxTokens
+        schema:
+          type: integer
+        description: Maximum tokens for generation
+      - in: query
+        name: temperature
+        schema:
+          type: integer
+        description: Generation temperature 0–100 (default 70)
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            text/event-stream:
+              schema:
+                type: string
+          description: Server-Sent Events stream
+  /api/v1/generate-synthetic-data/latest:
+    get:
+      operationId: v1_generate_synthetic_data_latest_retrieve
+      summary: Get latest generated dataset
+      tags:
+      - v1
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LatestDatasetResponse'
+          description: ''
+  /api/v1/generate-synthetic-data/modify:
+    post:
+      operationId: v1_generate_synthetic_data_modify_create
+      summary: Refine preview data via a prompt
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - txt
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Modify'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Modify'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Modify'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            text/event-stream:
+              schema:
+                type: string
+          description: Server-Sent Events stream
+  /api/v1/generate-synthetic-data/upload:
+    post:
+      operationId: v1_generate_synthetic_data_upload_create
+      summary: Upload a DDL schema file
+      tags:
+      - v1
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UploadFile'
+        required: true
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadResponse'
+          description: ''
+components:
+  schemas:
+    Apply:
+      type: object
+      properties:
+        generatedId:
+          type: string
+          format: uuid
+        fileId:
+          type: string
+          format: uuid
+        rowsPerTable:
+          type: integer
+          maximum: 1000
+          minimum: 1
+      required:
+      - fileId
+      - generatedId
+      - rowsPerTable
+    ApplyResponse:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+      - status
+    Chat:
+      type: object
+      properties:
+        generatedId:
+          type: string
+          format: uuid
+        message:
+          type: string
+          minLength: 1
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoryMessage'
+      required:
+      - generatedId
+      - message
+    HistoryMessage:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        content:
+          type: string
+          minLength: 1
+      required:
+      - content
+      - role
+    LatestDatasetResponse:
+      type: object
+      properties:
+        generatedId:
+          type: string
+          format: uuid
+          nullable: true
+        fileId:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - fileId
+      - generatedId
+    Modify:
+      type: object
+      properties:
+        generatedId:
+          type: string
+          format: uuid
+        prompt:
+          type: string
+          minLength: 1
+      required:
+      - generatedId
+      - prompt
+    RoleEnum:
+      enum:
+      - user
+      - assistant
+      type: string
+      description: |-
+        * `user` - user
+        * `assistant` - assistant
+    UploadFile:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+      required:
+      - file
+    UploadResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+      required:
+      - id
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
