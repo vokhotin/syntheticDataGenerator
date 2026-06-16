@@ -9,7 +9,7 @@ from google.genai import types
 from apps.data_generation.llm.client import get_client
 from apps.data_generation.llm.prompts import CHAT_SYSTEM_PROMPT
 from apps.data_generation.llm.tracer import get_langfuse
-from apps.data_generation.models import GeneratedDataSet, PreviewData
+from apps.data_generation.models import ApprovedData, GeneratedDataSet, PreviewData
 from apps.data_generation.services.data_generator import _sse
 from core.services import BaseService
 
@@ -26,6 +26,13 @@ class DataChat(BaseService):
         preview_by_table: dict[str, list] = {}
         for record in preview_qs:
             preview_by_table.setdefault(record["table_name"], []).append(record["row_data"])
+
+        if not preview_by_table:
+            # After Apply, PreviewData is deleted — sample up to 5 rows per table from ApprovedData
+            for record in ApprovedData.objects.filter(dataset=self.dataset).values("table_name", "row_data"):
+                rows = preview_by_table.setdefault(record["table_name"], [])
+                if len(rows) < 5:
+                    rows.append(record["row_data"])
 
         system_prompt = CHAT_SYSTEM_PROMPT.format(
             ddl=uploaded_file.content,

@@ -4,7 +4,7 @@ import json
 from typing import Any
 
 from django.conf import settings
-from django.db import connection
+from django.db import connection, transaction
 from google.genai import types
 
 from apps.data_generation.exceptions import GenerationLimitError
@@ -87,7 +87,7 @@ class DataApplier(BaseService):
         return rows
 
     def _insert_rows_to_tables(self, all_rows: dict[str, list[dict[str, Any]]]) -> None:
-        with connection.cursor() as cursor:
+        with transaction.atomic(), connection.cursor() as cursor:
             for table_name, rows in all_rows.items():
                 for row in rows:
                     columns = list(row.keys())
@@ -95,6 +95,6 @@ class DataApplier(BaseService):
                     placeholders = ", ".join(["%s"] * len(columns))
                     values = [row[c] for c in columns]
                     cursor.execute(
-                        f'INSERT INTO "{table_name}" ({col_names}) VALUES ({placeholders})',  # noqa: S608
+                        f"INSERT INTO {table_name.lower()} ({col_names}) VALUES ({placeholders})",  # noqa: S608
                         values,
                     )
